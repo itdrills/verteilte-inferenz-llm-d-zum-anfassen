@@ -1,0 +1,29 @@
+apiVersion: keda.sh/v1alpha1
+kind: ScaledObject
+metadata:
+  name: praxis
+  namespace: klinik
+spec:
+  scaleTargetRef:
+    name: praxis
+  minReplicaCount: 2
+  maxReplicaCount: 10
+  triggers:
+    - type: prometheus
+      name: patienten
+      metricType: AverageValue
+      metadata:
+        serverAddress: http://prom-kube-prometheus-stack-prometheus.monitoring.svc:9090
+        query: >-
+          (sum(llm_d_epp_inflight_requests{namespace="klinik"}) or vector(0))
+          + (sum(llm_d_epp_flow_control_queue_size{namespace="klinik"}) or vector(0))
+        threshold: "4"
+  advanced:
+    horizontalPodAutoscalerConfig:
+      behavior:
+        scaleDown:
+          stabilizationWindowSeconds: 30
+          policies:
+            - type: Pods
+              value: 2
+              periodSeconds: 15

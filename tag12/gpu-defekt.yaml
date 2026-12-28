@@ -1,0 +1,16 @@
+apiVersion: simulator.itdrills.com/v1alpha1
+kind: GPUSimNode
+metadata:
+  name: gpu1
+  namespace: gpu-lab-simulator
+spec:
+  faults:
+    - device: sim-h100-0
+      type: Unhealthy
+      reason: XID 79
+    - device: sim-h100-1
+      type: Unhealthy
+      reason: XID 79
+    - device: sim-h100-2
+      type: Unhealthy
+      reason: XID 79

@@ -1,0 +1,8 @@
+image:
+  repository: ghcr.io/itdrills/gpu-lab-simulator/device-plugin
+inventory:
+  resourceName: nvidia.com/gpu
+  compatibilityMode: true
+  devices:
+    count: 4
+    preset: h100-80gb

@@ -1,0 +1,35 @@
+alertmanager:
+  enabled: false
+nodeExporter:
+  enabled: false
+kubeControllerManager:
+  enabled: false
+kubeScheduler:
+  enabled: false
+kubeProxy:
+  enabled: false
+kubeEtcd:
+  enabled: false
+prometheus:
+  prometheusSpec:
+    scrapeInterval: 10s
+    retention: 2d
+    podMonitorSelectorNilUsesHelmValues: false
+    serviceMonitorSelectorNilUsesHelmValues: false
+    ruleSelectorNilUsesHelmValues: false
+    nodeSelector:
+      kubernetes.io/hostname: llmd1
+    resources:
+      requests:
+        cpu: 200m
+        memory: 512Mi
+grafana:
+  grafana.ini:
+    auth.anonymous:
+      enabled: true
+      org_role: Viewer
+  nodeSelector:
+    kubernetes.io/hostname: llmd1
+prometheusOperator:
+  nodeSelector:
+    kubernetes.io/hostname: llmd1

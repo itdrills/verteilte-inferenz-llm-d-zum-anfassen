@@ -1,0 +1,7 @@
+apiVersion: simulator.itdrills.com/v1alpha1
+kind: GPUSimNode
+metadata:
+  name: gpu1
+  namespace: gpu-lab-simulator
+spec:
+  faults: []

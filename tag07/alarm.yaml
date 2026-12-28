@@ -1,0 +1,20 @@
+apiVersion: monitoring.coreos.com/v1
+kind: PrometheusRule
+metadata:
+  name: klinik
+  namespace: klinik
+spec:
+  groups:
+    - name: klinik
+      rules:
+        - alert: TrefferquoteNiedrig
+          expr: |
+            sum(rate(vllm:prefix_cache_hits_total{namespace="klinik"}[1m]))
+              / sum(rate(vllm:prefix_cache_queries_total{namespace="klinik"}[1m])) < 0.5
+            and
+            sum(rate(vllm:request_success_total{namespace="klinik"}[1m])) > 1
+          for: 30s
+          labels:
+            severity: warning
+          annotations:
+            summary: Die Praxen lesen Akten neu, die sie schon kannten

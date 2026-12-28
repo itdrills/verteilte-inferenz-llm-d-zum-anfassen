@@ -1,0 +1,40 @@
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: guidellm
+  namespace: klinik
+spec:
+  backoffLimit: 0
+  template:
+    spec:
+      restartPolicy: Never
+      nodeSelector:
+        kubernetes.io/hostname: llmd1
+      containers:
+        - name: guidellm
+          image: ghcr.io/vllm-project/guidellm:v0.9.0
+          command: ["guidellm"]
+          args:
+            - run
+            - --backend
+            - kind=openai_http,target=http://r-epp
+            - --profile
+            - kind=constant
+            - --override
+            - profile.rate
+            - 5,15,25
+            - --constraint
+            - kind=max_duration,seconds=20
+            - --data
+            - kind=synthetic_text,prompt_tokens=600,output_tokens=20
+          env:
+            - name: HOME
+              value: /tmp
+            - name: GUIDELLM__DEFAULT_RESULTS_DIR
+              value: /tmp
+          resources:
+            requests:
+              cpu: 500m
+              memory: 512Mi
+            limits:
+              memory: 2Gi

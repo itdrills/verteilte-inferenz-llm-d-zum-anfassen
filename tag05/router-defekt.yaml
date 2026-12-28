@@ -1,0 +1,60 @@
+router:
+  modelServers:
+    matchLabels:
+      pool: klinik
+  extraServicePorts:
+    - name: http
+      port: 80
+      protocol: TCP
+      targetPort: 8081
+  epp:
+    image:
+      tag: v1.1.0
+      pullPolicy: IfNotPresent
+    flags:
+      v: 4
+      drain-timeout: 3s
+    nodeSelector:
+      kubernetes.io/hostname: llmd1
+    resources:
+      requests:
+        cpu: 250m
+        memory: 256Mi
+      limits:
+        memory: 1Gi
+    pluginsConfigFile: kurs.yaml
+    pluginsCustomConfig:
+      kurs.yaml: |
+        apiVersion: llm-d.ai/v1
+        kind: EndpointPickerConfig
+        plugins:
+          - type: approx-prefix-cache-producer
+          - type: inflight-load-producer
+          - type: prefix-cache-affinity-filter
+            parameters:
+              maxTTFTPenaltyMs: 1000
+            peakPrefillThroughput: 1000
+          - type: active-request-scorer
+          - type: max-score-picker
+        schedulingProfiles:
+          - name: default
+            plugins:
+              - pluginRef: prefix-cache-affinity-filter
+              - pluginRef: active-request-scorer
+              - pluginRef: max-score-picker
+  proxy:
+    args:
+      - --service-node
+      - envoy-sidecar
+      - --log-level
+      - warn
+      - --concurrency
+      - "2"
+      - -c
+      - /etc/envoy/envoy.yaml
+    resources:
+      requests:
+        cpu: 100m
+        memory: 128Mi
+      limits:
+        memory: 512Mi

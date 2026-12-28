@@ -1,0 +1,32 @@
+apiVersion: llm-d.ai/v1
+kind: InferenceObjective
+metadata:
+  name: notfall
+  namespace: klinik
+spec:
+  priority: 100
+  poolRefs:
+    - name: haupthaus
+    - name: neubau
+---
+apiVersion: llm-d.ai/v1
+kind: InferenceObjective
+metadata:
+  name: normal
+  namespace: klinik
+spec:
+  priority: 0
+  poolRefs:
+    - name: haupthaus
+    - name: neubau
+---
+apiVersion: llm-d.ai/v1
+kind: InferenceObjective
+metadata:
+  name: forschung
+  namespace: klinik
+spec:
+  priority: -10
+  poolRefs:
+    - name: haupthaus
+    - name: neubau

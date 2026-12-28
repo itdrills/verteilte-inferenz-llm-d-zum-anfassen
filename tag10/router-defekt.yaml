@@ -1,0 +1,72 @@
+router:
+  modelServers:
+    matchLabels:
+      pool: klinik
+  extraServicePorts:
+    - name: http
+      port: 80
+      protocol: TCP
+      targetPort: 8081
+  epp:
+    image:
+      tag: v1.1.0
+      pullPolicy: IfNotPresent
+    flags:
+      v: 4
+      drain-timeout: 3s
+    nodeSelector:
+      kubernetes.io/hostname: llmd1
+    resources:
+      requests:
+        cpu: 250m
+        memory: 256Mi
+      limits:
+        memory: 1Gi
+    pluginsConfigFile: kurs.yaml
+    pluginsCustomConfig:
+      kurs.yaml: |
+        apiVersion: llm-d.ai/v1
+        kind: EndpointPickerConfig
+        featureGates:
+          - flowControl
+        plugins:
+          - type: inflight-load-producer
+          - type: concurrency-detector
+          - type: round-robin-fairness-policy
+          - type: active-request-scorer
+          - type: max-score-picker
+        schedulingProfiles:
+          - name: default
+            plugins:
+              - pluginRef: active-request-scorer
+              - pluginRef: max-score-picker
+        flowControl:
+          saturationDetector:
+            pluginRef: concurrency-detector
+          defaultPriorityBand:
+            fairnessPolicyRef: round-robin-fairness-policy
+          priorityBands:
+            - priority: -10
+              maxRequests: "10"
+              defaultRequestTTL: 5s
+  proxy:
+    args:
+      - --service-node
+      - envoy-sidecar
+      - --log-level
+      - warn
+      - --concurrency
+      - "2"
+      - -c
+      - /etc/envoy/envoy.yaml
+    resources:
+      requests:
+        cpu: 100m
+        memory: 128Mi
+      limits:
+        memory: 512Mi
+  monitoring:
+    provider:
+      name: prometheusoperator
+    prometheus:
+      enabled: true

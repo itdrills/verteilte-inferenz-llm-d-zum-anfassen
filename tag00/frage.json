@@ -1,0 +1,7 @@
+{
+  "model": "Qwen/Qwen3-0.6B",
+  "messages": [
+    {"role": "user", "content": "Was ist ein Kubernetes-Pod?"}
+  ],
+  "max_tokens": 30
+}
